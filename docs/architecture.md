@@ -43,10 +43,14 @@ The screens do not know where data is stored, so the move touches these places:
    `updatePlan` and `setBaseline` save on every keystroke, so delay those saves in the API version.
 4. **Hosting:** replace the `deploy` job in `.github/workflows/ci-cd.yml` with
    `Azure/static-web-apps-deploy`, using `app_location: app`, `api_location: api` and
-   `output_location: dist`. Leave `BASE_PATH` unset there, because Azure serves from the root.
+   `output_location: dist`.
 
-Two things are already prepared. Pages use `#/` addresses, so no rewrite rules are needed on any
-host. The service worker ignores `/api` and `/.auth`, which Azure uses for the API and sign-in.
+Three things are already prepared:
+
+- The build uses relative links, so it works in a subfolder and at the root of a domain. The browser
+  tests cover both.
+- Pages use `#/` addresses, so no rewrite rules are needed on any host.
+- The service worker ignores `/api` and `/.auth`, which Azure uses for the API and sign-in.
 
 Browser data belongs to one web address. When the address changes, people need Export on the old site
 and Import on the new one.

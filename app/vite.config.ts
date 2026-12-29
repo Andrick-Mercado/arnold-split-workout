@@ -5,8 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  // GitHub Pages serves the app from a subfolder; Azure will serve it from the root.
-  base: process.env.BASE_PATH ?? '/',
+  // Relative links let one build work in a subfolder, on a subdomain, or on another host.
+  base: './',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
     react(),
