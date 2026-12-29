@@ -199,10 +199,12 @@ function Preview({ exercise, dayName, onBack, onAdd }: PreviewProps) {
           {[exercise.muscle, exercise.equipment].filter(Boolean).join(' · ')}
         </DialogDescription>
       </DialogHeader>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+      {/* The buttons are inside the scrolling area because Safari only lets the keyboard scroll an area
+          that holds something focusable. */}
+      <div className="-m-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-1">
         <ExerciseDemo
           exercise={exercise}
-          className="aspect-square h-auto w-full max-w-90 sm:mx-auto"
+          className="aspect-square h-auto w-full max-w-[min(22.5rem,42dvh)] sm:mx-auto"
         />
         <p className="text-muted-foreground leading-relaxed">
           {exercise.tip || 'Exercises you created have no demo.'}
@@ -210,14 +212,14 @@ function Preview({ exercise, dayName, onBack, onAdd }: PreviewProps) {
         <p className="text-sm">
           Added as {exercise.sets} × {exercise.reps}. You can change this in your plan.
         </p>
-      </div>
-      <div className="flex shrink-0 gap-2">
-        <Button variant="outline" size="lg" autoFocus onClick={onBack}>
-          <ArrowLeft aria-hidden /> Back
-        </Button>
-        <Button size="lg" className="min-w-0 flex-1" onClick={onAdd}>
-          <span className="truncate">Add to {dayName}</span>
-        </Button>
+        <div className="sticky bottom-0 mt-auto flex shrink-0 gap-2 bg-background">
+          <Button variant="outline" size="lg" autoFocus onClick={onBack}>
+            <ArrowLeft aria-hidden /> Back
+          </Button>
+          <Button size="lg" className="min-w-0 flex-1" onClick={onAdd}>
+            <span className="truncate">Add to {dayName}</span>
+          </Button>
+        </div>
       </div>
     </>
   )
