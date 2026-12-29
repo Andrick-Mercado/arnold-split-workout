@@ -42,6 +42,8 @@ function ActiveWorkout({ draft, onFinish }: ActiveProps) {
     const summary = await finishWorkout()
     window.scrollTo(0, 0)
     onFinish(summary)
+    // Asks the browser not to clear the log when space runs low. It may decline.
+    if (summary) await navigator.storage?.persist?.().catch(() => false)
   }
 
   return (
