@@ -1,7 +1,9 @@
-import { Plus, Trash2 } from 'lucide-react'
-import { type FormEvent, useId, useState } from 'react'
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react'
+import { type FormEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ExerciseDemo } from '@/components/ExerciseDemo'
+import { ExerciseThumbnail } from '@/components/ExerciseThumbnail'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -37,15 +39,42 @@ function Content({ dayId, close }: { dayId: DayId; close: () => void }) {
   const [query, setQuery] = useState('')
   const [muscle, setMuscle] = useState<Muscle | null>(null)
   const [creating, setCreating] = useState(false)
+  const [previewing, setPreviewing] = useState<Exercise | null>(null)
+  const list = useRef<HTMLUListElement>(null)
+  const returnTo = useRef<{ id: string; scrollTop: number } | null>(null)
   const custom = useApp((s) => s.profile.customExercises)
   const planned = useApp((s) => s.profile.plan[dayId])
   const updatePlan = useApp((s) => s.updatePlan)
   const addCustom = useApp((s) => s.addCustomExercise)
   const deleteCustom = useApp((s) => s.deleteCustomExercise)
 
+  // Coming back from a preview, the list is where it was left.
+  useLayoutEffect(() => {
+    if (previewing || !returnTo.current || !list.current) return
+    list.current.scrollTop = returnTo.current.scrollTop
+    document.getElementById(`preview-${returnTo.current.id}`)?.focus({ preventScroll: true })
+    returnTo.current = null
+  }, [previewing])
+
   const added = (exercise: Exercise) => {
     toast(`${exercise.name} added to ${DAYS[dayId].name}`)
     close()
+  }
+
+  const add = (exercise: Exercise) => {
+    updatePlan((p) => addToDay(p, dayId, exercise))
+    added(exercise)
+  }
+
+  if (previewing) {
+    return (
+      <Preview
+        exercise={previewing}
+        dayName={DAYS[dayId].name}
+        onBack={() => setPreviewing(null)}
+        onAdd={() => add(previewing)}
+      />
+    )
   }
 
   if (creating) {
@@ -91,7 +120,7 @@ function Content({ dayId, close }: { dayId: DayId; close: () => void }) {
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <fieldset className="flex shrink-0 flex-wrap gap-1.5">
+      <fieldset className="flex min-w-0 shrink-0 gap-1.5 overflow-x-auto p-0.5 sm:flex-wrap">
         <legend className="sr-only">Muscle group</legend>
         {[null, ...MUSCLES].map((option) => (
           <Button
@@ -105,22 +134,23 @@ function Content({ dayId, close }: { dayId: DayId; close: () => void }) {
           </Button>
         ))}
       </fieldset>
-      <ul className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2" aria-label="Exercises">
+      <ul ref={list} className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2" aria-label="Exercises">
         {results.map((exercise) => (
           <li key={exercise.id} className="flex items-center border-b last:border-0">
             <button
               type="button"
-              className="flex min-h-14 flex-1 items-center justify-between gap-3 rounded-md px-2 text-left -outline-offset-2! hover:bg-accent"
+              id={`preview-${exercise.id}`}
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-md p-2 text-left -outline-offset-2! hover:bg-accent"
               onClick={() => {
-                updatePlan((p) => addToDay(p, dayId, exercise))
-                added(exercise)
+                returnTo.current = { id: exercise.id, scrollTop: list.current?.scrollTop ?? 0 }
+                setPreviewing(exercise)
               }}
             >
-              <span>
+              <ExerciseThumbnail exercise={exercise} />
+              <span className="min-w-0">
                 <span className="block font-medium">{exercise.name}</span>
                 <span className="block text-muted-foreground text-sm">{exercise.muscle}</span>
               </span>
-              <Plus aria-hidden className="size-5 text-primary" />
             </button>
             {custom.includes(exercise) && (
               <ConfirmDialog
@@ -136,6 +166,10 @@ function Content({ dayId, close }: { dayId: DayId; close: () => void }) {
                 </Button>
               </ConfirmDialog>
             )}
+            <Button variant="ghost" size="icon-lg" onClick={() => add(exercise)}>
+              <Plus aria-hidden className="size-5 text-primary" />
+              <span className="sr-only">Add {exercise.name}</span>
+            </Button>
           </li>
         ))}
         {results.length === 0 && (
@@ -145,6 +179,46 @@ function Content({ dayId, close }: { dayId: DayId; close: () => void }) {
       <Button variant="outline" className="shrink-0" onClick={() => setCreating(true)}>
         Create your own exercise
       </Button>
+    </>
+  )
+}
+
+interface PreviewProps {
+  exercise: Exercise
+  dayName: string
+  onBack: () => void
+  onAdd: () => void
+}
+
+function Preview({ exercise, dayName, onBack, onAdd }: PreviewProps) {
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{exercise.name}</DialogTitle>
+        <DialogDescription>
+          {[exercise.muscle, exercise.equipment].filter(Boolean).join(' · ')}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+        <ExerciseDemo
+          exercise={exercise}
+          className="aspect-square h-auto w-full max-w-90 sm:mx-auto"
+        />
+        <p className="text-muted-foreground leading-relaxed">
+          {exercise.tip || 'Exercises you created have no demo.'}
+        </p>
+        <p className="text-sm">
+          Added as {exercise.sets} × {exercise.reps}. You can change this in your plan.
+        </p>
+      </div>
+      <div className="flex shrink-0 gap-2">
+        <Button variant="outline" size="lg" autoFocus onClick={onBack}>
+          <ArrowLeft aria-hidden /> Back
+        </Button>
+        <Button size="lg" className="min-w-0 flex-1" onClick={onAdd}>
+          <span className="truncate">Add to {dayName}</span>
+        </Button>
+      </div>
     </>
   )
 }

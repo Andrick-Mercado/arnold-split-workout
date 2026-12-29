@@ -1,9 +1,15 @@
+import { cn } from 'cn'
 import { useState } from 'react'
 import { gifUrl } from '@/domain/catalog'
 import type { Exercise } from '@/domain/types'
 
+interface Props {
+  exercise: Exercise
+  className?: string
+}
+
 /** Mount this only when it should be seen: the GIF is about 300 KB. */
-export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
+export function ExerciseDemo({ exercise, className }: Props) {
   const [failed, setFailed] = useState(false)
   const url = gifUrl(exercise)
   if (!url) return null
@@ -23,7 +29,7 @@ export function ExerciseDemo({ exercise }: { exercise: Exercise }) {
       // Lets the service worker see and cache the response.
       crossOrigin="anonymous"
       onError={() => setFailed(true)}
-      className="mx-auto size-45 shrink-0 rounded-lg bg-white sm:mx-0"
+      className={cn('mx-auto size-45 shrink-0 rounded-lg bg-white sm:mx-0', className)}
     />
   )
 }
