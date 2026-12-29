@@ -3,7 +3,7 @@
 A customizable 3-day Arnold Split workout app: plan each day, log every set, rest with a timer and
 watch your lifts go up. It installs on a phone and works offline. Data stays in your browser.
 
-Live site: https://andrick-mercado.dev/arnold-split-workout/
+Live site: https://workout.andrick-mercado.dev/
 
 ## Run it
 
@@ -20,7 +20,7 @@ npm run dev
 | `npm run build` | Type-checks and builds to `app/dist` |
 | `npm run lint` / `npm run format` | Checks / fixes style with Biome |
 | `npm test` | Unit and component tests |
-| `npm run test:e2e` | Browser tests against the production build. Run `npx playwright install chromium` once first |
+| `npm run test:e2e` | Browser tests against the production build. Run `npx playwright install chromium webkit` once first |
 
 ## How it is organized
 

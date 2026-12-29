@@ -95,7 +95,9 @@ export default function SettingsPage() {
         </Row>
       </div>
       <p className="pt-6 text-center text-muted-foreground text-sm">
-        Your data is saved only in this browser. Exercise demos from{' '}
+        Your data is saved only in this browser, so export a backup now and then. On iPhone, add the
+        app to your Home Screen: Safari may delete its data after 7 days without a visit. Exercise
+        demos from{' '}
         <a className="underline" href="https://github.com/JahelCuadrado/ExerciseGymGifsDB">
           ExerciseGymGifsDB
         </a>
