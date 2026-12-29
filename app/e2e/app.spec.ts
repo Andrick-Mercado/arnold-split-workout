@@ -48,7 +48,7 @@ test('customizes a day and remembers it', async ({ page }) => {
   await page.goto('#/plan/day1')
   await page.getByRole('button', { name: 'Add exercise' }).click()
   await page.getByLabel('Search exercises').fill('pull-up')
-  await page.getByRole('button', { name: /^Pull-Ups/ }).click()
+  await page.getByRole('button', { name: 'Add Pull-Ups' }).click()
   await expect(page.getByRole('button', { name: /^Pull-Ups/ })).toBeVisible()
 
   await page.getByRole('button', { name: /^Lat Pulldown/ }).click()
@@ -67,6 +67,30 @@ test('customizes a day and remembers it', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Pull-Ups/ })).toBeHidden()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('button', { name: /^Pull-Ups/ })).toBeVisible()
+})
+
+test('previews an exercise before adding it', async ({ page }) => {
+  await page.goto('#/plan/day1')
+  await page.getByRole('button', { name: 'Add exercise' }).click()
+  const dialog = page.getByRole('dialog')
+  const row = dialog.getByRole('button', { name: /^Leg Press/ })
+  await row.scrollIntoViewIfNeeded()
+  await expect(row.locator('img')).toHaveJSProperty('complete', true)
+  const position = await row.boundingBox()
+
+  await row.click()
+  await expect(dialog.getByRole('heading', { name: 'Leg Press' })).toBeVisible()
+  await expect(dialog.getByAltText('Leg Press demonstration')).toBeVisible()
+
+  // Going back returns to the same place in the list, with nothing added.
+  await dialog.getByRole('button', { name: 'Back', exact: true }).click()
+  await expect(row).toBeFocused()
+  expect((await row.boundingBox())?.y).toBeCloseTo(position?.y ?? 0, 0)
+
+  await row.click()
+  await dialog.getByRole('button', { name: 'Add to Chest & Back' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: /^Leg Press/ })).toBeVisible()
 })
 
 test('creates a custom exercise', async ({ page }) => {
@@ -144,6 +168,9 @@ test('has no accessibility violations and never scrolls sideways', async ({ page
   await page.getByRole('button', { name: 'Add exercise' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await check('add exercise')
+  await page.getByRole('button', { name: /^Pull-Ups/ }).click()
+  await expect(page.getByAltText('Pull-Ups demonstration')).toBeVisible()
+  await check('exercise preview')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toBeHidden()
   await logBench(page, '185', '8')
